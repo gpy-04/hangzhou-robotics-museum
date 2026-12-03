@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+playwright-report/
+test-results/
+*.log
+research/*
+!research/图片来源与许可.json
+!research/资料核对记录.md
+!research/robotics-archive-attribution.json

@@ -1,0 +1,53 @@
+D1 交互模型：来源、修改与许可记录
+核对日期：2026-12-03
+
+当前网页模型
+来源：https://github.com/NavBotHub/D1_rl_sar/tree/main/rl_sar/src/rl_sar_zoo/d1_description
+内容：官方 d1_description 的 URDF 与 17 个 STL 可视链接。
+package.xml 声明 Apache-2.0，rl_sar/LICENSE 为 Apache License 2.0。
+许可证副本：D1-URDF-Apache-2.0.txt。
+这些是来源包声明；尚未完成每个网格的更早上游权利链审计。
+
+完整机械 CAD
+来源：https://github.com/NavBotHub/D1
+主仓声明 GPL-3.0。许可证副本：NavBot-D1-LICENSE.txt。
+当前网页已使用该 STEP 提取的双电池与 IMU；按整机端板、电机尺寸刚体配准到 URDF，
+保留原尺寸与原安装位置。来源及变换见 d1-internals/README.md、coordinate-registration.json。
+源 STEP 的 Orin 载板有缺损和无效曲面，未作为完整主板使用；诊断见 VERIFIED.md。
+请分别保留和遵守实际使用资产的许可证，不能将两者混为同一授权。
+
+现成电子 CAD 科普选配（均保持源物理尺寸）
+1. 计算主板：BeagleBone AI-64 Rev B1，来自 beagleboard/beaglebone-ai-64，CC-BY-4.0。
+   含实际 PCB、连接器、芯片及独立散热器。版权与修改记录见电子CAD来源.md。
+2. 电机驱动：mjbots/moteus 的 x1 r1 原 PCB 和 KiCad 3D 封装，Apache-2.0；
+   KiCad 标准封装适用 CC-BY-SA-4.0 及 electronic-design exception。
+   157 个有源 3D 模型引用的封装按实际 PCB 布局装配；未编造缺少模型的封装。
+3. 前视相机：Adafruit 5945 PiCowbell Camera 完整现成 CAD，MIT。
+   保留 PCB、原元件、OV2640 镜筒、光学元件、排线和连接器。
+以上三项是有来源的科普配置，不是 D1 原配物料或经过验证的可制造电气方案。
+无品牌纹理或丝印标识；许可及版权来源通知仍完整保留。
+
+展示修改
+URDF/STL 转为保留关节父子关系的 GLB，Meshopt 压缩；替换展示材质；
+平滑圆柱面法线并保留折边；顶板中央添加无标识盖片；增加分层开关、
+机身透明、开盖及分类爆炸视图；将原 base.STL 的 169 个连通分件按实际几何分为
+上盖、下壳、端板、骨架与固定电机，未重建机身外形。加入现成电控与相机 CAD。
+前端相机孔新增银灰面罩、周缘垫圈和带真实通孔的遮光圈；
+此面罩是展示适配件，非 D1 原厂零件或经制造/防护等级验证的设计。
+动作增加台面往返慢步、跳跃、下蹲与四腿独立三轴调节。按源关节轴、原连杆长度
+求解足端目标；支撑脚固定于台面，跳跃分为蓄力、蹬伸、重力抛物线腾空、落地缓冲及恢复。
+跳跃高度、步幅和演示速度可调，支持暂停与重复播放；这些是运动学科普动作。
+原始 URDF/STL 在 reference/NavBot-D1/urdf-meshes 保留。
+源码：项目根目录 sim 和 tools；本地文件 SHA-256 记录见 urdf-source-provenance.json。
+
+展示范围
+当前模型已含真实电池、IMU、参考计算板、参考电机驱动板与前视相机。
+减速器独立齿轮、绕组、完整线束与整机电气连接未验证；不以装饰几何冒充这些结构。
+运动是关节运动学演示，不是动力学验证。外廓约 0.63 × 0.35 × 0.41 m，
+为网格姿态测量值，不能代替制造商规格。
+已完成尺寸、分层、关节、落地和姿态导出检查，以及 Blender 整机/开壳/主板/驱动/镜头预览；
+走跳动作已核验 1733 帧，并检查最大/最小步幅及跳跃高度、支撑脚不滑动、暂停和重播。
+网页尚未完成浏览器截图和点击验收。
+预览图片使用同一模型模块导出的姿态，由 Blender 摄影棚离线渲染，并非网页截图。
+
+依赖：Three.js、Meshopt、Teardown（MIT）；各依赖保留其原始通知。

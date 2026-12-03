@@ -1,0 +1,125 @@
+/* One continuous museum page: the color shift belongs to the room, not to cards. */
+#panel-history .museum{
+  background:linear-gradient(180deg,
+    #241d16 0%,#262119 9%,#25231f 17%,#20272b 28%,#1b252b 43%,#172129 60%,#151d24 78%,#131a20 100%);
+  color:#e8e9e5;
+}
+.history-scroll{--history-accent:#d2ae72;--history-line:#8e80605c;--history-muted:#b6b9b2;--history-text:#e8e9e5;margin:12px 0 45px}
+.history-introduction{display:flex;align-items:end;justify-content:space-between;gap:36px;margin:0 0 25px;padding:0 0 19px;border-bottom:1px solid #bba77935}
+.history-introduction h2{font-size:clamp(23px,2.3vw,32px);font-weight:500;line-height:1.4;margin:0;letter-spacing:.03em}
+.history-introduction>p{font-size:12px;color:#b3b9b8;line-height:1.9;margin:0;max-width:39em}
+.history-eyebrow{font-size:10px;letter-spacing:.12em;color:#d2ae72;margin:0 0 7px}
+.history-periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px;border-top:1px solid #bba77929;border-bottom:1px solid #bba77929}
+.history-periods button{position:relative;min-width:0;border:0;border-left:1px solid #bba77925;background:transparent;color:#b7bfbe;padding:12px 15px;text-align:left;transition:color .2s ease,background-color .2s ease}
+.history-periods button:nth-child(4n+1){border-left:0}
+.history-periods button:nth-child(n+5){border-top:1px solid #bba77925}
+.history-periods small{display:block;font-size:10px;line-height:1.7;margin-bottom:3px;color:#aab4b5;font-variant-numeric:tabular-nums}
+.history-periods b{font-weight:500;font-size:12px;line-height:1.7}
+.history-periods button:hover,.history-periods button:focus-visible{color:#f4e5c3;background:#d2ae720b}
+.history-stages{position:relative;display:grid;gap:0;padding-left:32px}
+.history-stages:before{content:"";position:absolute;left:6px;top:13px;bottom:40px;width:1px;background:linear-gradient(180deg,#d2ae72 0%,#9ca7a5 28%,#a4c1cd 76%,#a4c1cd33 100%)}
+.history-era{--history-accent:#a9c4ce;position:relative;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;gap:clamp(24px,4vw,58px);padding:45px 0 49px;scroll-margin-top:22px;min-width:0;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#bba77924,#a4c1cd29,transparent) 1}
+.history-era:before{content:"";position:absolute;left:-32px;top:56px;width:11px;height:11px;border:1px solid var(--history-accent);border-radius:50%;background:#1b2225;box-shadow:0 0 0 5px #a4c1cd0a}
+.history-era:focus-visible{outline:2px solid var(--history-accent);outline-offset:5px}
+.history-era--ancient{--history-accent:#d2ae72;grid-template-columns:minmax(0,1.05fr) minmax(170px,.62fr) minmax(340px,1.2fr);align-items:start;padding-top:39px;padding-bottom:45px}
+.history-era-copy,.history-visual,.history-ancient-model-slot{min-width:0}
+.history-era-copy{max-width:52em}
+.history-date{display:flex;flex-wrap:wrap;gap:8px 13px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--history-accent);margin:0 0 12px;line-height:1.8}
+.history-date span{border-left:1px solid #b6c0bd55;padding-left:13px;color:#c1c9c7}
+.history-era-copy>h3{font:500 clamp(22px,2.05vw,30px)/1.48 "Microsoft YaHei",sans-serif;letter-spacing:.01em;margin:0 0 12px;max-width:24em;color:#f0efea}
+.history-summary{font-size:12px;line-height:1.95;color:#c0c7c5;margin:0 0 18px;max-width:50em}
+.history-milestones{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.history-milestones li{border-left:1px solid var(--history-accent);padding-left:12px}
+.history-milestones b{display:block;font-size:11px;font-weight:500;color:#f0efea;line-height:1.7}
+.history-milestones span{display:block;font-size:11px;line-height:1.85;color:#b5bfbe;margin-top:2px}
+.history-era-footer{display:flex;gap:8px 17px;flex-wrap:wrap;align-items:center;margin-top:18px;padding-top:10px;border-top:1px solid #b6c0bd25}
+.history-era-footer a{color:#c8c4b0;font-size:9px;text-underline-offset:3px;line-height:1.8}
+.history-era-footer a:hover{color:#f1dfb7}
+.history-era-footer button{padding:7px 11px;border:1px solid #a4c1cd80;border-radius:2px;background:#a4c1cd12;color:#dce7e7;font-size:10px;line-height:1.7}
+.history-era-footer button:hover{background:#a4c1cd24}
+.history-visual .museum-photo{margin:0;max-width:610px}
+.museum-photo{margin:0;min-width:0}
+.museum-photo img{display:block;width:100%;height:auto;max-height:365px;object-fit:contain;background:transparent}
+.history-visual .museum-photo img{max-height:330px}
+.history-visual [data-photo="robot-2025-crop"] img{height:270px;width:auto;max-width:100%;margin-inline:auto}
+.museum-photo figcaption{padding:10px 0 0;color:#afb9b8;font-size:10px;line-height:1.8}
+.museum-photo figcaption>span{display:block}
+.museum-photo figcaption small{display:block;margin-top:4px;font-size:9px;line-height:1.75;overflow-wrap:anywhere;color:#a0acab}
+.museum-photo figcaption a{color:inherit;text-underline-offset:3px}
+.museum-photo--compact img{max-height:178px;object-position:center;background:transparent}
+.museum-photo--compact figcaption{font-size:9px;line-height:1.7}
+.history-era--ancient .history-ancient-stories{margin-top:17px;border-top:1px solid #d2ae7235;padding-top:11px}
+.history-ancient-stories p{font-size:10px;color:#c0bbb0;line-height:1.8;margin:0 0 6px}
+.history-ancient-stories b{font-weight:500;color:#e2c58f;margin-right:8px}
+.history-ancient-stories small{display:block;font-size:9px;line-height:1.8;color:#aaa99f;margin-top:6px}
+.history-era--ancient .museum-photo--compact{margin-top:5px}
+.history-ancient-model-slot .museum-ancient-collection{margin:0;border:0;background:transparent}
+.history-ancient-model-slot .museum-collection-heading{margin:0 0 9px;padding:0;border:0}
+.history-ancient-model-slot .museum-collection-heading p{font-size:9px;color:#d2ae72;margin:0 0 5px}
+.history-ancient-model-slot .museum-collection-heading h2{font-size:16px;font-weight:500;margin:0;line-height:1.55}
+.history-ancient-model-slot .museum-tabs{margin:0 0 9px}
+.history-ancient-model-slot .museum-tabs button{padding:9px 6px}
+.history-ancient-model-slot .museum-tabs button+button{padding-left:9px}
+.history-ancient-model-slot .museum-tabs button span{font-size:13px;letter-spacing:0}
+.history-ancient-model-slot .museum-tabs button small{font-size:8px;margin-top:4px}
+.history-ancient-model-slot .museum-room{display:block}
+.history-ancient-model-slot .museum-display{border:0;border-radius:0;background:transparent;padding:0 0 8px}
+.history-ancient-model-slot .museum-ancient-stage{height:245px;margin-top:3px}
+.history-ancient-model-slot .museum-display-title{padding:8px 8px 0}
+.history-ancient-model-slot .museum-display-title>span:first-child{display:none}
+.history-ancient-model-slot .museum-model-hint{margin:0 8px 10px;gap:10px;font-size:8px}
+.history-ancient-model-slot .museum-model-hint span{font-size:8px;max-width:14em}
+.history-ancient-model-slot .museum-console{padding:0 8px;gap:7px;flex-wrap:wrap}
+.history-ancient-model-slot .museum-console button{font-size:9px;padding:6px 8px;min-height:30px}
+.history-ancient-model-slot .museum-console label{order:3;flex-basis:100%;font-size:8px}
+.history-ancient-model-slot .museum-reset{margin-left:auto}
+.history-ancient-model-slot .museum-reading{margin:9px 8px 0;gap:12px;flex-wrap:wrap;padding-top:8px}
+.history-ancient-model-slot .museum-reading-note{margin-left:0;font-size:8px}
+.history-ancient-model-slot .museum-reading p b{font-size:11px}
+.history-ancient-model-slot .museum-diagram{margin:10px 8px 0}
+.history-ancient-model-slot .museum-story{display:block;padding:10px 0 0}
+.history-ancient-model-slot .museum-story-label{font-size:8px;margin-bottom:4px}
+.history-ancient-model-slot .museum-story h2{font:500 15px/1.65 "Microsoft YaHei",sans-serif;max-width:none;margin:0 0 4px;letter-spacing:0}
+.history-ancient-model-slot .museum-description{font-size:10px;line-height:1.8;max-width:55em}
+.history-ancient-model-slot .museum-evidence{margin-top:8px;padding:7px 0}
+.history-ancient-model-slot .museum-evidence summary,.history-ancient-model-slot .museum-evidence p,.history-ancient-model-slot .museum-evidence a{font-size:9px}
+.history-boundary{font-size:9px;line-height:1.8;color:#aab3b1;margin:13px 0 0 32px;max-width:85em}
+@media(min-width:1600px){.history-era{gap:62px;padding-top:56px;padding-bottom:58px}.history-era--ancient{grid-template-columns:minmax(0,1.05fr) minmax(190px,.62fr) minmax(380px,1.2fr)}.history-visual .museum-photo img{max-height:390px}.history-ancient-model-slot .museum-ancient-stage{height:280px}}
+@media(max-width:1150px){.history-introduction{align-items:start}.history-era{gap:25px;padding:34px 0 39px}.history-era--ancient{grid-template-columns:minmax(0,1fr) minmax(170px,.65fr);gap:20px}.history-era--ancient .history-ancient-model-slot{grid-column:1/-1;border-top:1px solid #d2ae7235;padding-top:17px}.history-era--ancient .museum-ancient-stage{height:300px}.history-era-copy>h3{font-size:24px}.history-summary{font-size:11px}}
+@media(max-width:760px){.history-scroll{margin-top:4px}.history-introduction{display:block;padding-bottom:15px;margin-bottom:14px}.history-introduction h2{font-size:23px;margin-bottom:8px}.history-introduction>p{font-size:11px}.history-periods{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:2px}.history-periods button{padding:9px 10px}.history-periods button:nth-child(2n+1){border-left:0}.history-periods button:nth-child(n+3){border-top:1px solid #bba77925}.history-stages{padding-left:22px}.history-stages:before{left:4px}.history-era{grid-template-columns:1fr;gap:17px;padding:28px 0 31px}.history-era:before{left:-22px;top:37px;width:9px;height:9px}.history-era--modern:nth-child(even) .history-visual{order:0}.history-era-copy>h3{font-size:23px;max-width:none;margin-bottom:9px}.history-summary{font-size:11px;margin-bottom:13px}.history-milestones{gap:9px}.history-milestones span{font-size:10px}.history-era-footer{margin-top:13px}.history-visual .museum-photo{max-width:none}.history-visual .museum-photo img{max-height:300px}.history-era--ancient{grid-template-columns:1fr;gap:14px}.history-era--ancient .history-ancient-model-slot{grid-column:auto;padding-top:16px}.history-era--ancient .museum-photo--compact img{max-height:190px}.history-ancient-model-slot .museum-ancient-stage{height:300px}.history-boundary{margin-left:22px}.history-era--ancient .museum-room{display:block}}
+@media(max-width:420px){.history-periods b{font-size:10px}.history-periods small{font-size:9px}.history-era-copy>h3{font-size:21px}.history-era{padding-top:24px;padding-bottom:27px}.history-era--ancient .museum-ancient-stage{height:250px}.history-visual [data-photo="robot-2025-crop"] img{height:230px}}
+
+/* Hangzhou planning feature: open editorial columns carry the story without card boxes. */
+.city-robotics{--city-accent:#8bc4c3;position:relative;margin:clamp(48px,7vw,92px) 0 0;padding:34px 0 0 32px;scroll-margin-top:24px;border-top:1px solid transparent;border-image:linear-gradient(90deg,#d2ae7260,#8bc4c348,transparent) 1}
+.city-robotics:before{content:"";position:absolute;left:0;top:32px;bottom:10px;width:1px;background:linear-gradient(180deg,#d2ae7280,#8bc4c355,transparent)}
+.city-robotics-heading{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);align-items:end;gap:36px;margin:0 0 27px}
+.city-robotics-heading>div>p,.hangzhou-plan-kicker{font-size:10px;letter-spacing:.08em;color:#d2ae72;margin:0 0 8px}
+.city-robotics-heading h3{font:500 clamp(24px,2.3vw,34px)/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.01em;color:#eff0ea;margin:0}
+.city-robotics-heading>p{font-size:12px;line-height:1.9;color:#b9c3c2;margin:0;max-width:42em}
+.city-robotics-heading>p b{font-weight:500;color:#e6e5dc}
+.hangzhou-plan-intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);gap:clamp(28px,5vw,70px);padding:22px 0 28px;border-top:1px solid #8bc4c326;border-bottom:1px solid #8bc4c326}
+.hangzhou-plan-copy h4{font:500 clamp(18px,1.7vw,24px)/1.55 "Microsoft YaHei",sans-serif;color:#e8ece8;margin:0 0 10px}
+.hangzhou-plan-copy>p:not(.hangzhou-plan-kicker){font-size:11px;line-height:1.95;color:#bbc5c3;margin:0 0 10px;max-width:57em}
+.hangzhou-plan-copy>p b{font-weight:500;color:#dfd2a9}
+.hangzhou-plan-links{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:15px}
+.hangzhou-plan-links a,.city-robotics-topic>a,.city-robotics-note a{font-size:9px;line-height:1.8;color:#b7d5d2;text-underline-offset:3px}
+.hangzhou-plan-links a:hover,.city-robotics-topic>a:hover,.city-robotics-note a:hover{color:#e8f0df}
+.hangzhou-plan-priorities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;column-gap:24px;row-gap:0}
+.hangzhou-plan-priorities>div{padding:12px 0 13px;border-top:1px solid #b7d5d226}
+.hangzhou-plan-priorities b{display:block;font-size:12px;line-height:1.7;font-weight:500;color:#e4e8e3}
+.hangzhou-plan-priorities span{display:block;font-size:10px;line-height:1.8;color:#aebbb9;margin-top:3px}
+.city-robotics-flow{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr) 42px minmax(0,1fr);align-items:center;gap:10px;margin:25px 0 31px;padding:0 0 20px;border-bottom:1px solid #b7d5d226}
+.city-robotics-flow>div{min-width:0}
+.city-robotics-flow b{display:block;color:#e7ebe5;font-size:12px;font-weight:500;line-height:1.7}
+.city-robotics-flow span{display:block;color:#aebbb9;font-size:10px;line-height:1.8;margin-top:3px}
+.city-robotics-flow i{height:1px;background:linear-gradient(90deg,#d2ae7260,#8bc4c360);position:relative}
+.city-robotics-flow i:after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;border-top:1px solid #8bc4c3;border-right:1px solid #8bc4c3;transform:rotate(45deg)}
+.city-robotics-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3.2vw,42px)}
+.city-robotics-topic{min-width:0;padding:12px 0 0;border-top:1px solid #8bc4c34a}
+.city-robotics-topic>p{font-size:9px;line-height:1.7;color:#9bc5c0;margin:0 0 6px}
+.city-robotics-topic h4{font:500 16px/1.6 "Microsoft YaHei",sans-serif;color:#e8ece8;margin:0 0 7px}
+.city-robotics-topic>span{display:block;color:#b5c0be;font-size:10px;line-height:1.9;margin-bottom:10px}
+.city-robotics-note{margin:19px 0 0;color:#9eaaa9;font-size:9px;line-height:1.9;max-width:100em}
+@media(max-width:900px){.hangzhou-plan-intro{grid-template-columns:1fr;gap:14px}.hangzhou-plan-priorities{max-width:none}}
+@media(max-width:760px){.city-robotics{margin-top:44px;padding:25px 0 0 22px}.city-robotics:before{top:25px}.city-robotics-heading{grid-template-columns:1fr;gap:9px;margin-bottom:18px}.city-robotics-heading h3{font-size:24px}.city-robotics-heading>p{font-size:11px}.hangzhou-plan-intro{padding:16px 0 20px}.hangzhou-plan-priorities{column-gap:16px}.city-robotics-flow{grid-template-columns:1fr;gap:9px;margin:19px 0 23px;padding-bottom:18px}.city-robotics-flow>div{padding-left:11px;border-left:1px solid #8bc4c37a}.city-robotics-flow i{height:13px;width:1px;margin-left:5px;background:linear-gradient(180deg,#d2ae7260,#8bc4c360)}.city-robotics-flow i:after{top:auto;bottom:0;right:-2px;transform:rotate(135deg)}.city-robotics-topics{grid-template-columns:1fr;gap:16px}.city-robotics-topic{padding-top:10px}.city-robotics-topic h4{font-size:15px}}
+@media(max-width:420px){.hangzhou-plan-priorities{grid-template-columns:1fr}.hangzhou-plan-priorities>div{padding:9px 0}.hangzhou-plan-copy h4{font-size:18px}}

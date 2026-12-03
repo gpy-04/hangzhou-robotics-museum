@@ -1,0 +1,49 @@
+{
+  "name": "mechanisms-and-robots-museum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "description": "面向杭州城市规划馆的中国机器人互动展馆离线展项",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test-ancient.mjs && node test-history.mjs && node test-journey.mjs && node verify-build.mjs",
+    "render:museum": "node render-ancient.mjs",
+    "electron:dev": "npm run build && electron .",
+    "electron:portable": "npm run build && electron-builder --win portable --x64"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "0.28.1",
+    "linkedom": "0.18.15",
+    "three": "0.186.1"
+  },
+  "build": {
+    "appId": "org.robotmuseum.hangzhou",
+    "productName": "机关与机器人三章交互展馆",
+    "asar": true,
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/main.cjs",
+      "package.json",
+      "dist/机关与机器人_三章交互展馆.html",
+      "dist/Apollo-Apache-2.0.txt",
+      "dist/机器狗模型来源与许可.txt",
+      "dist/图片来源与许可.json",
+      "dist/dog-licenses/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "机关与机器人_交互展馆_便携版.${ext}"
+    }
+  }
+}
