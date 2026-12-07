@@ -25,6 +25,7 @@ export function mountMotionControls({host, setMode}) {
       <label class="motion-loop-label"><input id="motionLoop" type="checkbox" checked>循环</label>
     </div>
     <div class="motion-timeline"><label for="motionTime">动作进度</label><output id="motionTimeLabel">0:00 / 0:30</output><input id="motionTime" type="range" min="0" max="30" step="0.01" value="0" aria-label="动作进度，可拖动查看姿态" disabled></div>
+    <label class="dance-stage-toggle"><input id="danceStageEnabled" type="checkbox" checked><span>舞台灯光</span><small>柔光 · 渐入</small></label>
     <span class="motion-status" id="motionStatus" role="status" aria-live="off">正在连接关节</span>
     <h3 class="motion-group-label">基础动作</h3>
     <div class="motion-presets">${MOTIONS.filter(clip=>clip.category!=='dance').map(clip => `<button type="button" data-motion="${clip.id}" disabled aria-pressed="false">${icon(clip.id)}<span>${clip.label}</span></button>`).join('')}</div>
@@ -113,9 +114,13 @@ export function mountMotionControls({host, setMode}) {
   jointSelect.addEventListener('change', refresh);
   range.addEventListener('input', () => {motion?.setJoint(jointSelect.value, Number(range.value) * Math.PI / 180); refresh();});
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  reducedMotion.addEventListener('change', event => {if (event.matches && motion) motion.playing = false; refresh();});
+  const stageSettings={enabled:true,reducedMotion:reducedMotion.matches};
+  find('danceStageEnabled').addEventListener('change',event=>{stageSettings.enabled=event.target.checked;});
+  reducedMotion.addEventListener('change', event => {stageSettings.reducedMotion=event.matches;if (event.matches && motion) motion.playing = false; refresh();});
 
   return {
+    stageSettings,
+    getMotion() {return motion;},
     bind(root) {
       motion = new ApolloMotion(root);
       if (!reducedMotion.matches) motion.play('wave');

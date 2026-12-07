@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mountMotionControls} from './motion-controls.js';
+import {DanceStage} from './dance-stage.js';
 
 const $=id=>document.getElementById(id);
 const host=$('modelView');
@@ -14,7 +15,8 @@ const sequencePanel=document.createElement('div');sequencePanel.className='explo
 const sequenceStatus=sequencePanel.querySelector('#sequenceStatus'),sequenceRange=sequencePanel.querySelector('#sequenceRange'),sequencePlay=sequencePanel.querySelector('#sequencePlay');
 const cinematicOverlay=document.createElement('div');cinematicOverlay.className='cutaway-cinematic';cinematicOverlay.setAttribute('aria-hidden','true');cinematicOverlay.innerHTML='<div class="cutaway-letterbox top"></div><div class="cutaway-letterbox bottom"></div><div class="cutaway-title"><span>APOLLO / SECTION 01</span><b>胸腔内部剖切</b></div><div class="cutaway-scan"></div><div class="cutaway-source">ORIGINAL JOINT MESH · SOURCE-ACCURATE</div>';host.append(cinematicOverlay);
 const motionControls=mountMotionControls({host,setMode});
-window.apolloLab=Object.freeze({getMotionState:()=>motionControls.snapshot()});
+window.apolloLab=Object.freeze({getMotionState:()=>motionControls.snapshot(),getStageState:()=>danceStage.snapshot(),
+  getRenderState:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles})});
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.55));renderer.setSize(host.clientWidth,host.clientHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.localClippingEnabled=true;
@@ -37,10 +39,12 @@ const rim=new THREE.DirectionalLight('#cb79ff',1.3);rim.position.set(0,3,-4);sce
 const floor=new THREE.Mesh(new THREE.CircleGeometry(2.5,80),new THREE.ShadowMaterial({color:0x05010d,opacity:.38}));floor.rotation.x=-Math.PI/2;floor.position.y=.006;floor.receiveShadow=true;scene.add(floor);
 const stageGrid=new THREE.GridHelper(8,32,'#8e59bf','#633d85');stageGrid.position.y=.005;stageGrid.material.transparent=true;stageGrid.material.opacity=.32;scene.add(stageGrid);
 // Grounded, static guide rings frame the feet without obscuring the motion.
+const guideRings=[];
 for(const [radius,color,opacity] of [[1.08,'#ae6bf5',.52],[1.16,'#65e9e3',.20]]){
   const ring=new THREE.Mesh(new THREE.RingGeometry(radius,radius+.006,128),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;ring.position.y=.008;scene.add(ring);
+  ring.rotation.x=-Math.PI/2;ring.position.y=.008;scene.add(ring);guideRings.push(ring);
 }
+const danceStage=new DanceStage({scene,key,fill,rim,grid:stageGrid,guideRings});
 let robot=null,rootBasis=null,modelHeight=1.8,elapsed=0,dragging=false,activeTopic='overview',activeMode='model',explodeProgress=0,explodeTarget=0,autoSequence=true;const meshes=[];const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();
 const explodeSpecs=[
   {id:'head',label:'头部外壳',body:'neck_pitch_link',side:'right',direction:[0,1,.12],distance:.36},
@@ -260,4 +264,4 @@ $('viewReset').addEventListener('click',resetView);
 const resize=new ResizeObserver(entries=>{for(const entry of entries){const {width,height}=entry.contentRect;if(width<1||height<1)continue;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}});resize.observe(host);
 function selectAt(event){if(dragging||!robot)return;const rect=canvas.getBoundingClientRect();pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(robot,true)[0];if(hit){let n=hit.object;while(n&&n!==robot&&!n.isMesh){if(n.userData?.bodyName)break;n=n.parent;}setTopic(topicOfName(n?.userData.bodyName||hit.object.userData.bodyName||n?.name||''));}}
 let down=null;canvas.tabIndex=0;canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];dragging=false;});canvas.addEventListener('pointermove',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)dragging=true;});canvas.addEventListener('pointerup',e=>{if(down&&!dragging)selectAt(e);down=null;});canvas.addEventListener('pointercancel',()=>{down=null;});canvas.addEventListener('keydown',e=>{if(e.key==='Escape'){setTopic('overview');setMode('model');motionControls.reset();controls.reset();}});
-let previousFrameTime=performance.now();document.addEventListener('visibilitychange',()=>{previousFrameTime=performance.now();});renderer.setAnimationLoop(()=>{const now=performance.now(),rawDt=document.hidden?0:Math.max((now-previousFrameTime)/1000,0),dt=Math.min(rawDt,.1);previousFrameTime=now;elapsed+=dt;motionControls.update(dt);if(cameraFlight)animateCameraFlight(Math.min(rawDt,.35));else controls.update();animateExplode(dt);if(focusIndicator.visible&&robot){const m=meshes.find(x=>topicOfName(x.userData.bodyName)===activeTopic);if(m){m.getWorldPosition(focusIndicator.position);focusRing.rotation.y=elapsed*.22;}}layoutExplodeAnnotations();renderer.render(scene,camera);});
+let previousFrameTime=performance.now();document.addEventListener('visibilitychange',()=>{previousFrameTime=performance.now();});renderer.setAnimationLoop(()=>{const now=performance.now(),rawDt=document.hidden?0:Math.max((now-previousFrameTime)/1000,0),dt=Math.min(rawDt,.1);previousFrameTime=now;elapsed+=dt;motionControls.update(dt);danceStage.update(dt,motionControls.getMotion(),motionControls.stageSettings);if(cameraFlight)animateCameraFlight(Math.min(rawDt,.35));else controls.update();const stageZoom=activeMode==='model'?1-.16*danceStage.amount:1;if(Math.abs(camera.zoom-stageZoom)>1e-6){camera.zoom=stageZoom;camera.updateProjectionMatrix();}animateExplode(dt);if(focusIndicator.visible&&robot){const m=meshes.find(x=>topicOfName(x.userData.bodyName)===activeTopic);if(m){m.getWorldPosition(focusIndicator.position);focusRing.rotation.y=elapsed*.22;}}layoutExplodeAnnotations();renderer.render(scene,camera);});
