@@ -8,6 +8,7 @@ import {chinesePresentationBridge} from './chinese-presentation.js';
 import {INDUSTRY_SOURCES,INDUSTRY_CHECKED} from './china-robotics.js';
 import {MUSEUM_PHOTOS} from './museum-photos.js';
 import {buildHumanoid} from './build-humanoid.mjs';
+import plazaAttribution from './assets/hangzhou-plaza/attribution.json' with {type:'json'};
 
 const here = import.meta.dirname;
 const root = path.resolve(here, '..');
@@ -45,6 +46,13 @@ html,body{height:100%;overflow:hidden}body{background:#171029}
 main{min-height:0;padding:0;gap:16px;grid-template-columns:minmax(0,1fr) 315px}
 .center{gap:12px}.workspace-heading h1{font-size:23px}.workspace-heading p{font-size:11px;margin-top:5px}
 .inspector{padding:20px}.stage-shell{border-radius:11px}
+.plaza-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;background:#aab4af;overflow:hidden}.plaza-backdrop img{width:100%;height:100%;object-fit:cover;object-position:100% 55%;filter:saturate(.82)}.plaza-backdrop::after{content:"";position:absolute;inset:0;background:#0c1823;opacity:var(--stage-dim,0)}#apolloCanvas{position:relative;z-index:1}.plaza-location{position:absolute;left:24px;bottom:62px;z-index:2;color:#f4f7f3;background:#20362dce;border:1px solid #a0b9a45c;border-radius:20px;padding:6px 11px;font-size:10px;letter-spacing:.06em;pointer-events:none}.is-fullscreen .plaza-location{bottom:75px}
+.viewport-actions{display:flex;align-items:center;gap:12px;pointer-events:auto}.viewport-fullscreen{display:flex;align-items:center;gap:7px;min-height:38px;padding:7px 12px;background:#1c2930e8;border:1px solid #687f8b;border-radius:8px;color:#f0f5f6;cursor:pointer;font-size:12px;white-space:nowrap}.viewport-fullscreen>span:first-child{font-size:20px;line-height:1}.viewport-fullscreen:hover{background:#3d5660}.viewport-fullscreen:focus-visible,.fullscreen-dock button:focus-visible{outline:2px solid #d5eef6;outline-offset:3px}
+.stage-shell:fullscreen,.stage-shell:-webkit-full-screen,.stage-shell.is-expanded{width:100vw!important;height:100dvh!important;min-height:0!important;border:0!important;border-radius:0!important;background:#bfc9c7}.stage-shell.is-expanded{position:fixed!important;inset:0!important;z-index:9999!important}.stage-shell.is-fullscreen .stage-top{top:max(18px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right))}.stage-shell.is-fullscreen .viewport-bottom{bottom:max(20px,env(safe-area-inset-bottom))}.stage-shell.is-fullscreen .model-caption{display:none}.stage-shell.is-fullscreen .viewport-bottom{justify-content:flex-end}.fullscreen-dock{display:none}.is-fullscreen .fullscreen-dock{position:absolute;z-index:5;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:8px;background:#1b2930ed;border:1px solid #657e88;border-radius:12px;box-shadow:0 8px 30px #0003}.fullscreen-dock button{min-height:38px;white-space:nowrap;padding:8px 13px;background:#344953;border:1px solid #58707a;border-radius:7px;color:#edf3f4;font-size:12px;cursor:pointer}.fullscreen-dock button:first-child{background:#adccd3;color:#152a32;border-color:#bdd7dd}.fullscreen-dock button[aria-pressed=false]{color:#a5b3b8;background:#27353c}.fullscreen-dock button:disabled{opacity:.45;cursor:default}.fullscreen-dock output{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#cbdbdf;padding:0 8px}
+.stage-shell .stage-tag{padding:9px 12px;border-radius:8px;background:#1b2930c9}.stage-shell .stage-tag b{color:#eef4f3}.stage-shell .stage-tag span{color:#d4e1df}.stage-shell .model-caption{padding:6px 9px;background:#1c2930c9;border-radius:6px;color:#e0e8e7}
+.is-fullscreen.is-sequencing .fullscreen-dock{display:none}
+@media(max-width:1000px){.viewport-actions .model-badge{display:none}.stage-top .action{padding:8px 12px}}
+@media(max-width:600px){.is-fullscreen .fullscreen-dock{bottom:70px;gap:5px;width:max-content;padding:6px}.fullscreen-dock button{padding:8px;font-size:11px}.fullscreen-dock output{font-size:10px;padding:0 3px}.viewport-fullscreen{padding:6px 9px}.stage-shell.is-fullscreen .stage-top{left:12px;right:12px}.stage-shell.is-fullscreen .stage-tag{top:76px}}
 .motion-group-label{font-size:10px;letter-spacing:.12em;color:#b4a7c6;margin:13px 0 8px;font-weight:600}
 .motion-group-label span{font-size:9px;letter-spacing:0;margin-left:6px;color:#a48dbe}
 .dance-label{color:#d7b4ff}.dance-presets button{border-color:#79539b;background:#35213f}
@@ -79,6 +87,8 @@ const packed = Object.fromEntries(Object.entries(documents).map(([id, html]) => 
   return [id, gzip];
 }));
 const metadata = {apolloLicense, dogNotice, sources: [
+  [`${plazaAttribution.caption}（${plazaAttribution.date}）。摄影：${plazaAttribution.author}；${plazaAttribution.license}；${plazaAttribution.changes}`,plazaAttribution.source],
+  ['杭州市民广场背景图片使用许可（图片及其衍生图像）',plazaAttribution.licenseUrl],
   ['《墨子·鲁问》：公输子与木鹊的记载', 'https://zh.wikisource.org/wiki/墨子/魯問'],
   ['《墨子·公输》：云梯、模拟守御与止战', 'https://zh.wikisource.org/wiki/墨子/公輸'],
   ['《墨子·经上》：几何概念的记载', 'https://zh.wikisource.org/wiki/墨子/經上'],
