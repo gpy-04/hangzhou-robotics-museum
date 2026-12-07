@@ -7,7 +7,7 @@
   "description": "面向杭州城市规划馆的中国机器人互动展馆离线展项",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test-ancient.mjs && node test-history.mjs && node test-journey.mjs && node verify-build.mjs",
+    "test": "node test-ancient.mjs && node test-history.mjs && node test-journey.mjs && node test-dances.mjs && node verify-build.mjs",
     "render:museum": "node render-ancient.mjs",
     "electron:dev": "npm run build && electron .",
     "electron:portable": "npm run build && electron-builder --win portable --x64"
@@ -21,7 +21,8 @@
     "electron-builder": "^26.18.0",
     "esbuild": "0.28.1",
     "linkedom": "0.18.15",
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "three-mesh-bvh": "^0.10.0"
   },
   "build": {
     "appId": "org.robotmuseum.hangzhou",

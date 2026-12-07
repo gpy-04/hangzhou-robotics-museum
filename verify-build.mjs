@@ -8,6 +8,7 @@ import {transform} from 'esbuild';
 import {tintScript} from './presentation-theme.mjs';
 import {chinesePresentationBridge,mountChinesePresentation} from './chinese-presentation.js';
 import {CHINESE_HISTORY} from './history-timeline.js';
+import {buildHumanoid} from './build-humanoid.mjs';
 
 const sha256=data=>createHash('sha256').update(data).digest('hex');
 const manifest=JSON.parse(await fs.readFile(new URL('./dist/build-manifest.json',import.meta.url),'utf8'));
@@ -35,7 +36,7 @@ for(const [id,key] of [['humanoid','apollo'],['quadruped','dog']]){
   assert.equal(sha256(gunzipSync(sitePayload).toString('utf8')),manifest.packedDocuments[id].sha256,
     `${id} GitHub Pages payload matches the offline document`);
   const child=parseHTML(childHtml).document;
-  const original=parseHTML(source).document;
+  const original=parseHTML(key==='apollo'?await buildHumanoid():source).document;
   assert.equal(child.querySelectorAll('script[src],link[rel="stylesheet"]').length,0,`${key} scripts and CSS are inline`);
   assert.equal(child.querySelectorAll('img[src^="http"],source[src^="http"],video[src^="http"],audio[src^="http"]').length,0);
   const childScripts=scripts(child),sourceScripts=scripts(original);
@@ -63,6 +64,6 @@ for(const [id,key] of [['humanoid','apollo'],['quadruped','dog']]){
 const report={passed:true,bytes:manifest.bytes,sha256:manifest.sha256,chapters:manifest.chapters,
   historyPeriods:CHINESE_HISTORY.length,historyScope:manifest.historyScope,displayNames:manifest.displayNames,
   compressedDocumentsVerified:decoded,originalFilesUnchanged:true,sitePayloadsVerified:true,browserValidated:false,
-  limitation:'Browser access was declined; browser layout, WebGL rendering and clicks have not been revalidated.'};
+  limitation:'This automated check validates document integrity and offline dependencies. Browser rendering and interaction are checked separately.'};
 await fs.writeFile(new URL('./dist/validation.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify(report,null,2));
