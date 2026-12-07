@@ -48,6 +48,7 @@ main{min-height:0;padding:0;gap:16px;grid-template-columns:minmax(0,1fr) 315px}
 .motion-group-label{font-size:10px;letter-spacing:.12em;color:#b4a7c6;margin:13px 0 8px;font-weight:600}
 .motion-group-label span{font-size:9px;letter-spacing:0;margin-left:6px;color:#a48dbe}
 .dance-label{color:#d7b4ff}.dance-presets button{border-color:#79539b;background:#35213f}
+.motion-timeline{display:grid;grid-template-columns:1fr auto;gap:7px;margin:10px 0;color:#bfcbd0;font-size:10px}.motion-timeline output{font-variant-numeric:tabular-nums}.motion-timeline input{grid-column:1/-1;width:100%;margin:0;accent-color:#9fc4cc;cursor:pointer}.motion-timeline input:focus-visible{outline:2px solid #d7e8ed;outline-offset:3px}
 .dance-presets button[aria-pressed=true]{background:#77509f;color:#fff;border-color:#bc94ec}
 .dance-medley{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 17px;padding:13px 14px;border:1px solid #719099;border-radius:9px;background:linear-gradient(120deg,#314c58,#263a43);color:#f0f5f5;text-align:left;cursor:pointer}
 .dance-medley svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;flex:none}.dance-medley b{font-size:13px}.dance-medley small{display:block;margin-top:4px;font-size:10px;color:#c0cfd2}.dance-medley-arrow{margin-left:auto;font-size:12px}.dance-medley[aria-pressed=true]{border-color:#c0d9df;background:linear-gradient(120deg,#456573,#304a55)}.dance-medley:focus-visible{outline:2px solid #e1e9e9;outline-offset:3px}
@@ -104,7 +105,7 @@ const code = bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const data = Object.entries(packed).map(([id, gzip]) => `<script id="chapter-data-${id}" type="application/octet-stream">${gzip.toString('base64')}</script>`).join('\n');
 const json = JSON.stringify(metadata).replace(/</g, '\\u003c');
 const styles = shellCss+'\n'+museumCss+'\n'+historyCss+'\n'+industryCss+'\n'+sharedTheme;
-const staticPayloads = {humanoid:'payloads/humanoid.html.gz',quadruped:'payloads/quadruped.html.gz'};
+const staticPayloads = Object.fromEntries(Object.entries(packed).map(([id,gzip])=>[id,`payloads/${id}.${hash(gzip).slice(0,12)}.html.gz`]));
 const composeHtml = payloadMarkup => template.replace('/* JOURNEY_STYLES */', styles)
   .replace('<!-- JOURNEY_PAYLOADS -->', () => `${payloadMarkup}\n<script id="journey-metadata" type="application/json">${json}</script>`)
   .replace('<!-- JOURNEY_SCRIPT -->', () => `<script>${code}</script>`);
@@ -120,19 +121,35 @@ await fs.writeFile(path.join(out, '机器狗模型来源与许可.txt'), dogNoti
 await fs.cp(path.join(modelRoot, 'dog-licenses'), path.join(out, 'dog-licenses'), {recursive: true});
 const site = path.join(out, 'site');
 await fs.mkdir(path.join(site,'payloads'), {recursive:true});
+// Only generated chapter payloads are replaced; content hashes prevent stale
+// cached models after a deployment while allowing year-long edge caching.
+for(const name of await fs.readdir(path.join(site,'payloads'))) {
+  if(/^(humanoid|quadruped)(\.[a-f0-9]{12})?\.html\.gz$/.test(name))await fs.unlink(path.join(site,'payloads',name));
+}
 await fs.writeFile(path.join(site,'index.html'), siteHtml);
 for(const [id,gzip] of Object.entries(packed)) await fs.writeFile(path.join(site,staticPayloads[id]),gzip);
+await fs.writeFile(path.join(site,'_headers'),`/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/payloads/*
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=31536000, immutable
+`);
 await fs.writeFile(path.join(site, 'Apollo-Apache-2.0.txt'), apolloLicense);
 await fs.writeFile(path.join(site, '机器狗模型来源与许可.txt'), dogNotice);
 await fs.cp(path.join(modelRoot, 'dog-licenses'), path.join(site, 'dog-licenses'), {recursive:true});
 await fs.copyFile(path.join(here,'research/图片来源与许可.json'),path.join(site,'图片来源与许可.json'));
 const report = {built: true, offline: true, output: path.join(root, filename), bytes: Buffer.byteLength(html),
-  sha256: hash(html), siteOutput:path.join(site,'index.html'),siteBytes:Buffer.byteLength(siteHtml),
+  sha256: hash(html), siteOutput:path.join(site,'index.html'),siteBytes:Buffer.byteLength(siteHtml),sitePayloads:staticPayloads,
   sitePayloadBytes:Object.fromEntries(Object.entries(packed).map(([id,gzip])=>[id,gzip.byteLength])),
   chapters: ['中国历史博物馆', '天工人形机器人', '巡岳机器狗'],
   displayNames:{humanoid:'天工',quadruped:'巡岳'},historyScope:'中国机器人发展史为主，古代机械作简短引子；新增杭州城市规划中的机器人应用专题，机器人主执行、AI辅助研判；长页连续展开，古代模型紧邻介绍',industryChecked:INDUSTRY_CHECKED,
   historyLayout:'continuous-expanded',photoCount:Object.keys(MUSEUM_PHOTOS).length,photosEmbedded:true,
-  humanoidMotions:['挥手招呼','原地走路','起跳落地','胜利摇摆','侧步律动','机械波浪','节拍推掌','摆臂踏点','开臂定格','一键连舞','转头观察','双臂前伸','站立待机'],
+  humanoidMotions:['挥手招呼','原地走路','起跳落地','胜利摇摆','侧步律动','机械波浪','节拍推掌','摆臂踏点','开臂定格','三十秒炫舞','转头观察','双臂前伸','站立待机'],
   sources: {apollo: {path: 'source-models/Apollo机器人探索实验室.html', sha256: hash(await fs.readFile(path.join(modelRoot,'Apollo机器人探索实验室.html'),'utf8')), bytes: Buffer.byteLength(apollo),runtime:'humanoid/viewer.js'},
     dog: {path: 'source-models/D1机器狗_交互结构科普.html', sha256: hash(dog), bytes: Buffer.byteLength(dog)}},
   packedDocuments: Object.fromEntries(Object.entries(documents).map(([id, text]) => [id, {bytes: Buffer.byteLength(text), sha256: hash(text)}])),

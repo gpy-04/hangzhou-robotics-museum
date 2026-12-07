@@ -17,13 +17,15 @@ export function mountMotionControls({host, setMode}) {
   panel.innerHTML = `
     <div class="section-heading"><h2>动作控制</h2><span>${MOTIONS.length} 组预设</span></div>
     <p class="motion-subtitle">一键播放完整舞蹈，也可以单独挑选动作。</p>
-    <button type="button" class="dance-medley" data-motion="medley" disabled aria-pressed="false">${icon('victory')}<span><b>一键连舞</b><small>六段编舞 · 40 秒 · 自动衔接</small></span><span class="dance-medley-arrow">▶</span></button>
+    <button type="button" class="dance-medley" data-motion="medley" disabled aria-pressed="false">${icon('victory')}<span><b>三十秒炫舞</b><small>十段编舞 · 全身联动 · 连贯衔接</small></span><span class="dance-medley-arrow">▶</span></button>
     <div class="motion-playback">
       <button type="button" id="motionPlay" disabled>${icon('play')}<span>播放</span></button>
       <button type="button" id="motionReset" disabled title="恢复初始站姿">复位</button>
       <label class="motion-speed-label"><select id="motionSpeed" aria-label="动作播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
       <label class="motion-loop-label"><input id="motionLoop" type="checkbox" checked>循环</label>
-    </div><span class="motion-status" id="motionStatus" role="status" aria-live="off">正在连接关节</span>
+    </div>
+    <div class="motion-timeline"><label for="motionTime">动作进度</label><output id="motionTimeLabel">0:00 / 0:30</output><input id="motionTime" type="range" min="0" max="30" step="0.01" value="0" aria-label="动作进度，可拖动查看姿态" disabled></div>
+    <span class="motion-status" id="motionStatus" role="status" aria-live="off">正在连接关节</span>
     <h3 class="motion-group-label">基础动作</h3>
     <div class="motion-presets">${MOTIONS.filter(clip=>clip.category!=='dance').map(clip => `<button type="button" data-motion="${clip.id}" disabled aria-pressed="false">${icon(clip.id)}<span>${clip.label}</span></button>`).join('')}</div>
     <h3 class="motion-group-label dance-label">庆祝舞蹈 <span>全身联动</span></h3>
@@ -50,6 +52,8 @@ export function mountMotionControls({host, setMode}) {
   const find = id => document.getElementById(id);
   const play = find('motionPlay'), reset = find('motionReset');
   const status = find('motionStatus');
+  const timeline=find('motionTime'),timeLabel=find('motionTimeLabel');
+  const clock=value=>`${Math.floor(value/60)}:${String(Math.floor(value%60)).padStart(2,'0')}`;
   const jointSelect = find('jointSelect'), range = find('jointAngleRange');
   const buttons = [...panel.querySelectorAll('[data-motion]')];
   let motion = null;
@@ -75,6 +79,14 @@ export function mountMotionControls({host, setMode}) {
     play.setAttribute('aria-label', motion.playing ? '暂停关节动作' : '播放关节动作');
     const text = !enabled ? '选择动作即可返回整机' : motion.manual ? '手动姿态 · 已暂停动作' : `${motion.playing ? '播放中' : '已暂停'} · ${motion.phaseLabel || motion.clip.label}`;
     if (text !== lastStatus) {status.textContent = text; lastStatus = text;}
+    timeline.disabled=!enabled;
+    timeline.max=String(motion.clip.duration);
+    timeline.value=String(motion.time);
+    const timeText=`${clock(motion.time)} / ${clock(motion.clip.duration)}`;
+    if(timeLabel.textContent!==timeText)timeLabel.textContent=timeText;
+    timeline.setAttribute('aria-valuetext',`${motion.time.toFixed(1)} 秒，共 ${motion.clip.duration.toFixed(1)} 秒`);
+    // Manual joint readouts are expensive and invisible while collapsed.
+    if(!manualPanel.open)return;
     const index = JOINTS.findIndex(joint => joint.name === jointSelect.value);
     const joint = JOINTS[index];
     find('jointName').textContent = joint.name;
@@ -96,6 +108,8 @@ export function mountMotionControls({host, setMode}) {
   reset.addEventListener('click', () => {motion?.reset(); refresh();});
   find('motionSpeed').addEventListener('change', event => {if (motion) motion.speed = Number(event.target.value); refresh();});
   find('motionLoop').addEventListener('change', event => {if (motion) motion.loop = event.target.checked;});
+  timeline.addEventListener('input',()=>{motion?.seek(Number(timeline.value));refresh();});
+  manualPanel.addEventListener('toggle',refresh);
   jointSelect.addEventListener('change', refresh);
   range.addEventListener('input', () => {motion?.setJoint(jointSelect.value, Number(range.value) * Math.PI / 180); refresh();});
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

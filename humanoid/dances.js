@@ -1,4 +1,5 @@
 // Original game-emote choreography, in the source robot's Z-up metre frame.
+import {CHOREOGRAPHY_DURATION,sampleChoreography} from './choreography.js';
 export const DANCES = [
   {id:'victory', label:'胜利摇摆', duration:20/3, category:'dance'},
   {id:'shuffle', label:'侧步律动', duration:20/3, category:'dance'},
@@ -6,21 +7,14 @@ export const DANCES = [
   {id:'push', label:'节拍推掌', duration:20/3, category:'dance'},
   {id:'swing', label:'摆臂踏点', duration:20/3, category:'dance'},
   {id:'open', label:'开臂定格', duration:20/3, category:'dance'},
-  {id:'medley', label:'一键连舞', duration:40, category:'dance', sequence:true},
+  {id:'medley', label:'三十秒炫舞', duration:CHOREOGRAPHY_DURATION, category:'dance', sequence:true},
 ];
-const DANCE_PARTS=DANCES.filter(clip=>!clip.sequence);
 
 const smooth = x => {x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
 
 export function sampleDance(id, time, duration, locomotion, set) {
-  let chapter='';
   if(id==='medley') {
-    const parts=DANCE_PARTS, partDuration=20/3;
-    const index=Math.min(parts.length-1,Math.floor(time/partDuration));
-    id=parts[index].id;
-    time=Math.max(0,Math.min(partDuration,time-index*partDuration));
-    duration=partDuration;
-    chapter=`连舞 ${index+1}/${parts.length} · `;
+    sampleChoreography(time,locomotion,set);return;
   }
   const weight = smooth(time/.72)*smooth((duration-time)/.72);
   const phase = time/duration*Math.PI*8; // 144 beats per minute; four bars per loop.
@@ -102,5 +96,4 @@ export function sampleDance(id, time, duration, locomotion, set) {
       locomotion.label='开臂定格 · 展臂收势';
     }
   }
-  locomotion.label=chapter+locomotion.label;
 }

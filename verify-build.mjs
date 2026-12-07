@@ -32,9 +32,9 @@ for(const [id,key] of [['humanoid','apollo'],['quadruped','dog']]){
   const payload=document.getElementById(`chapter-data-${id}`).textContent;
   const childHtml=gunzipSync(Buffer.from(payload,'base64')).toString('utf8');
   assert.equal(sha256(childHtml),manifest.packedDocuments[id].sha256);
-  const sitePayload = await fs.readFile(new URL(`./dist/site/payloads/${id}.html.gz`, import.meta.url));
+  const sitePayload = await fs.readFile(new URL(`./dist/site/${manifest.sitePayloads[id]}`, import.meta.url));
   assert.equal(sha256(gunzipSync(sitePayload).toString('utf8')),manifest.packedDocuments[id].sha256,
-    `${id} GitHub Pages payload matches the offline document`);
+    `${id} Cloudflare payload matches the offline document`);
   const child=parseHTML(childHtml).document;
   const original=parseHTML(key==='apollo'?await buildHumanoid():source).document;
   assert.equal(child.querySelectorAll('script[src],link[rel="stylesheet"]').length,0,`${key} scripts and CSS are inline`);

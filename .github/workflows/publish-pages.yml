@@ -1,4 +1,4 @@
-name: 发布互动展馆
+name: 检查互动展馆
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: museum-checks
   cancel-in-progress: true
 
 jobs:
@@ -29,23 +29,3 @@ jobs:
         run: npm run build
       - name: 检查项目
         run: npm test
-      - name: 配置 Pages
-        uses: actions/configure-pages@v5
-      - name: 上传静态网页
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: 发布网页
-        id: deployment
-        uses: actions/deploy-pages@v4
